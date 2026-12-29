@@ -9,9 +9,9 @@ class AttributeSelector(AbstractBase):
         self._attr = attr
         self._value = value
 
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
 
     def build(self, **kwargs) -> str:
         with self._lock:
             self.before_build(**kwargs)
-            return f'[{escape(self._attr)}="{escape(self._attr)}"]'
+            return f'[{escape(self._attr)}="{escape(self._value)}"]'

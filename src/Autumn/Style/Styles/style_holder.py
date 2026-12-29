@@ -49,7 +49,7 @@ class StyleHolder(AbstractBase):
         ):
             value = (
                 Markup(self.value[0])
-                + escape(self.value[1:-2])
+                + escape(self.value[1:-1])
                 + Markup(self.value[-1])
             )
 

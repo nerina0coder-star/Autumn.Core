@@ -70,7 +70,11 @@ class AbstractStyle(AbstractBase):
                 out.extend(
                     [name.build(**kwargs) if not isinstance(name, str) else name, ","]
                 )
-            out.append(self.name[-1].build(**kwargs))
+            out.append(
+                self.name[-1]
+                if isinstance(self.name[-1], str)
+                else self.name[-1].build(**kwargs)
+            )
             name_ran = True
         if self.classes:
             if name_ran:

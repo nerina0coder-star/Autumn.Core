@@ -20,7 +20,7 @@ class PageManager(AbstractBase):
         self._caches: dict[str, str] = {}
         self._pages: dict[str, Page] = {}
 
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
 
     def require(self, cdn: list[Cdn] | Cdn, /) -> "PageManager":
         """

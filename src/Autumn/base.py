@@ -281,6 +281,7 @@ class Base:
         In this context, current_base is this instance.
         """
         _set_base(self)
+        return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         """

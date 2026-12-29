@@ -256,7 +256,7 @@ class AbstractBase(abc.ABC):
 
         for k, v in self.__dict__.items():
             if k == "_lock":
-                setattr(new, k, threading.Lock())
+                setattr(new, k, threading.RLock())
                 continue
 
             try:
@@ -278,7 +278,7 @@ class AbstractBase(abc.ABC):
         if hasattr(self, "_lock"):
             lock = self._lock
         else:
-            lock = threading.Lock()
+            lock = threading.RLock()
 
         with lock:
             if isinstance(getattr(type(self), item), property):

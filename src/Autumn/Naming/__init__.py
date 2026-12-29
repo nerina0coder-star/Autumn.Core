@@ -24,7 +24,7 @@ def MakeSelector(
         if not isinstance(identifier, list):
             identifier = [identifier]
     else:
-        identifier = [identifier]
+        identifier = []
 
     if cls is not None:
         if not isinstance(cls, list):
@@ -41,10 +41,9 @@ def MakeSelector(
     mixed = [*state, *identifier, *cls, *selector]
 
     for i in mixed:
-        adding = str(i) if not hasattr(i, "build") else i.build()
-        out.append(f"{adding if len(out) == 1 else f",{adding}"}")
+        out.append(str(i) if not hasattr(i, "build") else i.build())
 
-    return "".join(out)
+    return ",".join(out)
 
 # API
 

@@ -11,7 +11,7 @@ class Sheet(AbstractBase):
     def __init__(self, *styles: AbstractStyle):
         self.styles = list(styles)
         self._caches = []
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
 
     def build(self, cache_if_possible: bool = True, **kwargs) -> str:
         static = not any(style.dynamic for style in self.styles)
@@ -22,7 +22,7 @@ class Sheet(AbstractBase):
         if (result := self.before_build(**kwargs)) is not None:
             out = result
         else:
-            out = "".join(i.build() for i in self.styles)
+            out = "".join(i.build(**kwargs) for i in self.styles)
 
         if static and cache_if_possible and not self._caches:
             self._caches.append(out)

@@ -15,7 +15,7 @@ class Script(AbstractTag):
         """
         self.attributes = {
             "src": src,
-            "type": type_,
+            "type": type_ or ScriptType.JS,
         }
         self.name = "script"
         self.closable = True

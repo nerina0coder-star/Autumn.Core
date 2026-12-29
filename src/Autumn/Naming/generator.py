@@ -1,5 +1,5 @@
 from contextlib import contextmanager
-from threading import Lock
+from threading import Lock, RLock
 from typing import Final, Iterator
 
 from Autumn.Naming.class_ import Class
@@ -28,7 +28,7 @@ class Generator:
 
     def __init__(self, *, prefix: str = "", suffix: str = "") -> None:
 
-        self._lock = Lock()
+        self._lock = RLock()
 
         self._prefix: str = prefix
         self._suffix: str = suffix

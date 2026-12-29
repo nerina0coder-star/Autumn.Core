@@ -24,7 +24,7 @@ class StyleManager(AbstractBase):
         The dictionary of the style objects.
         """
 
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
 
     def register(self, name, template):
         with self._lock:

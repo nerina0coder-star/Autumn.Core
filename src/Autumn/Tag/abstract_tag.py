@@ -170,13 +170,15 @@ class AbstractTag(AbstractBase):
 
         all_ = [f"<{name}"]
         if classes:
-            all_.append(f' class="{"".join(f"{cls} " for cls in self.classes)}"')
+            all_.append(f' class="{" ".join(str(escape(cls)) for cls in classes)}"')
         if identifier:
-            all_.append(f' id="{self.identifier}"')
+            all_.append(f' id="{escape(self.identifier)}"')
         if attributes:
             for attr, val in attributes.items():
                 attr = escape(attr.replace(" ", ""))
-                if val == True:
+                if val is None or val is False:
+                    continue
+                if val is True:
                     # Do not simplify. We want to see if the val is LITERALLY True.
                     # But if we do "if val", it will be the same for a string, a list, etc.
                     all_.append(f" {attr}")
@@ -189,8 +191,8 @@ class AbstractTag(AbstractBase):
             if tags:
                 for tag in tags:
                     all_.append(
-                        f"{tag.build(dynamic if cache_if_possible else False, recursion=kwargs.get("recursion", 0) + 1, **kwargs)
-                    if isinstance(tag, AbstractTag) else tag}"
+                        f"{tag.build(dynamic if cache_if_possible else False, **{**kwargs, "recursion": kwargs.get("recursion", 0) + 1})
+                    if isinstance(tag, AbstractTag) else (tag if name in ("script", "style") else escape(tag))}"
                     )
             all_.append(f"</{name}>")
 
@@ -221,6 +223,9 @@ class AbstractTag(AbstractBase):
             raise TypeError(f"Expected int, but given {type(other).__name__}")
 
         out = []
+
+        if other <= 0:
+            return self._resolve_parent([])
 
         for i in range(other - 1):
             mock = self._new()
@@ -264,6 +269,7 @@ class AbstractTag(AbstractBase):
         :return: Self, for chaining operations.
         """
         self.tags.append(other)
+        self._cache.clear()
         return self
 
     @no_lock
@@ -310,7 +316,7 @@ class AbstractTag(AbstractBase):
         def do(tag):
             allowed = not any(isinstance(tag, j) for j in other)
             if not allowed:
-                other.remove(type(tag))
+                other.remove(next(j for j in other if isinstance(tag, j)))
             return allowed
         new = list(reversed(list(filter(do, reversed(self.tags)))))
         self.tags = new
@@ -397,8 +403,9 @@ class AbstractTag(AbstractBase):
                 for i in lst:
                     parent.add(i)
             elif isinstance(parent, dict):
-                for i in range(len(parent), len(lst) + len(parent)):
-                    parent[i] = lst[i]
+                start = len(parent)
+                for i in range(start, len(lst) + start):
+                    parent[i] = lst[i - start]
             else:
                 parent = (*parent, *lst)
             # -----------------------------

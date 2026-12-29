@@ -26,7 +26,7 @@ class TagManager(AbstractBase):
         self.comment = Comment
         self._aliases = {}
 
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
 
     def tag(self, tag):
         """
@@ -34,8 +34,9 @@ class TagManager(AbstractBase):
         :param tag: A tag with a Unique name.
         :return: This instance for chaining operations.
         """
-        if (name := tag.__name__) not in self.tags:
+        if (name := tag.__name__) not in self._tags:
             self._tags[name] = tag
+            return self
         raise ValueError(f"Tag with name {name} already exists.")
 
     def find(self, name):
@@ -47,7 +48,7 @@ class TagManager(AbstractBase):
         lst = next(filter(lambda tag: tag.startswith(name), self._tags.keys()), None)
         if lst is None:
             raise ValueError(f"Tag with name {name} does not exist.")
-        return lst
+        return self._tags[lst]
 
     def alias(self, name, result):
         """

@@ -38,7 +38,7 @@ class Page(AbstractBase):
 
         self._cache: list[str] = []
 
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
 
     def require(self, cdn: list[Cdn] | Cdn, /) -> "Page":
         """
@@ -83,7 +83,10 @@ class Page(AbstractBase):
             self._tags.insert(0, head)
 
         with head._lock:
-            head.tags.extend([Title(self.name), *self._requirements])
+            if not any(isinstance(t, Title) for t in head.tags):
+                head.tags.append(Title(self.name))
+            head.tags.extend([r for r in self._requirements if all(r is not t for t in head.tags)])
+            head._cache.clear()
 
         out = (
             "<!DOCTYPE html>"

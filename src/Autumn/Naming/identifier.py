@@ -11,7 +11,7 @@ class Identifier:
 
     name: str
 
-    _lock = threading.Lock()
+    _lock = threading.RLock()
 
     def __post_init__(self):
         if not len(self.name) > 0 or self.name[0].isdigit():

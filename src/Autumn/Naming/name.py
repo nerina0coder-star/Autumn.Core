@@ -25,7 +25,7 @@ class Name(AbstractBase):
 
         self.attrs = attributes
 
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
 
         self._cache = []
 
