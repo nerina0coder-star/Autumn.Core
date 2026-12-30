@@ -42,6 +42,14 @@ Types:
   ```
 * Type: Breaking Feature
 
+## Static Tag Garbage Collector
+* Description:
+  ```text
+  This feature will remove and replaces the static tag when rendered once and
+  replaces it with a Markup(...) containing the final string of the static tag.
+  ```
+* Type: Breaking Feature
+
 # Done
 
 ## CSS Sorting and Ordering mechanisms

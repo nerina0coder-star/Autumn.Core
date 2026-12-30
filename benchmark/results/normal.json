@@ -1,0 +1,71 @@
+{
+  "meta": {
+    "python": "3.12.3",
+    "packages": {
+      "pyhtml": "1.3.2",
+      "Jinja2": "3.1.6",
+      "yattag": "1.16.1",
+      "airium": "0.3.2",
+      "dominate": "3.1.0",
+      "autumn-core": "1.5.1"
+    }
+  },
+  "rows": {
+    "Jinja2": {
+      "setup": 0.0011306500000074493,
+      "first": 0.0011943610000031413,
+      "repeat": 5.916001559999984e-05,
+      "retained": 17202,
+      "peak": 26033
+    },
+    "pyhtml": {
+      "setup": null,
+      "first": 0.0005855060000072854,
+      "repeat": 0.0005648700959999929,
+      "retained": 0,
+      "peak": 95164
+    },
+    "yattag": {
+      "setup": null,
+      "first": 0.00029527800001005744,
+      "repeat": 0.0002843585540000078,
+      "retained": 0,
+      "peak": 48280
+    },
+    "airium": {
+      "setup": null,
+      "first": 0.0006424590000051467,
+      "repeat": 0.0006234910179999815,
+      "retained": 0,
+      "peak": 77177
+    },
+    "dominate": {
+      "setup": null,
+      "first": 0.0011990400000030377,
+      "repeat": 0.0011906308649999886,
+      "retained": 0,
+      "peak": 153178
+    },
+    "Autumn: full rebuild": {
+      "setup": null,
+      "first": 0.0007402430000098548,
+      "repeat": 0.0007296309299999848,
+      "retained": 0,
+      "peak": 187686
+    },
+    "Autumn: partial cache": {
+      "setup": 0.000278155999993146,
+      "first": 0.0008161340000043538,
+      "repeat": 0.00043133312400001956,
+      "retained": 159188,
+      "peak": 27266
+    },
+    "Autumn: unchanged input": {
+      "setup": 0.0004386529999891309,
+      "first": 0.0009007350000018732,
+      "repeat": 5.205097219999856e-07,
+      "retained": 163598,
+      "peak": 928
+    }
+  }
+}

@@ -1,0 +1,17 @@
+[project]
+name = "autumn-bench"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[project.optional-dependencies]
+benchmark = [
+    "pyhtml",
+    "Jinja2",
+    "yattag",
+    "airium",
+    "dominate",
+    "Autumn.Core",
+]
+
+[tool.setuptools]
+py-modules = []
