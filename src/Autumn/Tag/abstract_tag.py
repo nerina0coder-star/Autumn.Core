@@ -4,6 +4,7 @@ import threading
 from warnings import warn
 
 from markupsafe import escape
+import re
 
 from Autumn.Naming.identifier import Identifier
 from Autumn.abstract_base import AbstractBase
@@ -136,13 +137,13 @@ class AbstractTag(AbstractBase):
 
         if not (kwargs.get("prod", False) or kwargs.get("production", False)):
             err = []
-            if any(i.startswith("on") for i in self.attributes.keys()):
+            if any(i.lower().startswith("on") for i in self.attributes.keys()):
                 err.append(
                     f"Use of on attribute in class {self.__class__.__name__}. Please don't use on* attributes, instead, "
                     f"use javascript's addEventListener, as it can introduce XSS security issues."
                 )
 
-            if "style" in self.attributes:
+            if (i.lower() == "style" for i in self.attributes.keys()):
                 err.append(
                     f"Use of style attribute in class {self.__class__.__name__}. Please use a CSS stylesheet, as inline "
                     f"style attributes are hard to find and manage in a huge DOM, and can introduce CSS Injection issues."
@@ -160,14 +161,17 @@ class AbstractTag(AbstractBase):
                 self._cache.append(result)
             return result
 
-        name = self.name
+        def strip_safe(string: str):
+            return re.sub(r"[^a-zA-z_-]", str(string).replace(" ", ""))
+
+        name = strip_safe(self.name)
         closable = self.closable
         tags = self.tags.copy()
         dynamic = self.dynamic
         attributes = self.attributes.copy()
         classes = self.classes.copy()
         identifier = str(self.identifier) if self.identifier is not None else None
-
+        
         all_ = [f"<{name}"]
         if classes:
             all_.append(f' class="{" ".join(str(escape(cls)) for cls in classes)}"')
@@ -175,7 +179,7 @@ class AbstractTag(AbstractBase):
             all_.append(f' id="{escape(self.identifier)}"')
         if attributes:
             for attr, val in attributes.items():
-                attr = escape(attr.replace(" ", ""))
+                attr = strip_safe(attr.replace(" ", ""))
                 if val is None or val is False:
                     continue
                 if val is True:
@@ -190,10 +194,13 @@ class AbstractTag(AbstractBase):
         if closable:
             if tags:
                 for tag in tags:
-                    all_.append(
-                        f"{tag.build(dynamic if cache_if_possible else False, **{**kwargs, "recursion": kwargs.get("recursion", 0) + 1})
-                    if isinstance(tag, AbstractTag) else (tag if name in ("script", "style") else escape(tag))}"
-                    )
+                    string = (f"{tag.build(dynamic if cache_if_possible else False, **{**kwargs, "recursion": kwargs.get("recursion", 0) + 1})
+                        if isinstance(tag, AbstractTag) else (tag if name in ("script", "style") else escape(tag))}")
+                    if name in ("script", "style") and any(x in string for x in ("</script>", "</style>")):
+                        string = string.replace("</script>", escape("</script>")).
+                            replace("</style>", escape("</style>"))
+                    all_.append(tag)
+
             all_.append(f"</{name}>")
 
         out = "".join(all_)
