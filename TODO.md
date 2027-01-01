@@ -17,13 +17,7 @@ Types:
 * Type: Adding Tests
 * Minimum tests: 2
 
-## Get famous
-* Description:
   ```text
-  For a while, I'm going to work on other things(nerina0coder-star), and I will be absent.
-  In my absence, I hope the framework grows well, some people see it, and so.
-  ```
-* Type: ?
 
 ## Global usable generator
 * Description:
