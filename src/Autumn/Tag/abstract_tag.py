@@ -143,7 +143,7 @@ class AbstractTag(AbstractBase):
                     f"use javascript's addEventListener, as it can introduce XSS security issues."
                 )
 
-            if (i.lower() == "style" for i in self.attributes.keys()):
+            if any(i.lower() == "style" for i in self.attributes.keys()):
                 err.append(
                     f"Use of style attribute in class {self.__class__.__name__}. Please use a CSS stylesheet, as inline "
                     f"style attributes are hard to find and manage in a huge DOM, and can introduce CSS Injection issues."
@@ -379,8 +379,9 @@ class AbstractTag(AbstractBase):
         """
         if not (
             isinstance(item, AbstractTag)
-            or issubclass(item, AbstractTag)
             or isinstance(item, str)
+            or (isclass(item)
+            and issubclass(item, AbstractTag))
         ):
             raise ValueError(
                 f"expected (type of or instance of) AbstractTag, or str, but given {item}"
