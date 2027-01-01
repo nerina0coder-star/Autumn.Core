@@ -162,7 +162,7 @@ class AbstractTag(AbstractBase):
             return result
 
         def strip_safe(string: str):
-            return re.sub(r"[^a-zA-z_-]", str(string).replace(" ", ""))
+            return re.sub(r"[^a-zA-z_-]", "", str(string).replace(" ", ""))
 
         name = strip_safe(self.name)
         closable = self.closable
@@ -197,9 +197,9 @@ class AbstractTag(AbstractBase):
                     string = (f"{tag.build(dynamic if cache_if_possible else False, **{**kwargs, "recursion": kwargs.get("recursion", 0) + 1})
                         if isinstance(tag, AbstractTag) else (tag if name in ("script", "style") else escape(tag))}")
                     if name in ("script", "style") and any(x in string for x in ("</script>", "</style>")):
-                        string = string.replace("</script>", escape("</script>")).
-                            replace("</style>", escape("</style>"))
-                    all_.append(tag)
+                        string = (string.replace("</script>", escape("</script>")).
+                            replace("</style>", escape("</style>")))
+                    all_.append(string)
 
             all_.append(f"</{name}>")
 
