@@ -146,3 +146,33 @@ class BehaviorTests(unittest.TestCase):
         self.assertEqual(set(merged.page.pages), {"a", "b"})
         self.assertEqual(set(self.base.page.pages), {"a"})
         self.assertEqual(set(other.page.pages), {"b"})
+
+    def test_closing_tag_variants_are_rejected(self):
+        for name in ("script", "style"):
+            for end in (" >", "\n>", "/>"):
+                with self.subTest(name=name, end=end):
+                    tag = self.el(f"</{name}{end}<img>")
+                    tag.name = name
+                    with self.assertRaises(ValueError):
+                        tag.build()
+
+    def test_style_value_cannot_escape_the_rule(self):
+        class Color(self.base.style.holder):
+            def __init__(self):
+                self.name = "color"
+                self.value = "red;} body{display:none"
+                super().__init__()
+
+        try:
+            out = Color().build()
+        except ValueError:
+            return
+        self.assertNotIn("}", out)
+
+    def test_plain_tag_passes_strict_mode(self):
+        self.assertEqual(self.el().build(strict=True), "<div></div>")
+
+    def test_adding_int_raises(self):
+        with self.assertRaises(TypeError):
+            self.el() + 5
+

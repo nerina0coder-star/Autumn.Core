@@ -123,3 +123,21 @@ class OutputComparisonTests(unittest.TestCase):
             selector=naming.AttributeSelector("data-x", '"'),
         )
         self.assertEqual(selector, ':root,#a,.b,[data-x="&#34;"]')
+
+    def test_identifier_object_is_escaped_once(self):
+        tag = self.el("div")
+        tag.identifier = self.base.name.Identifier("a&b")
+        self.assertEqual(tag.build(), '<div id="a&amp;b"></div>')
+
+    def test_punctuation_is_stripped_from_tag_name(self):
+        self.assertEqual(self.el("a[^]`\\").build(), "<a></a>")
+
+    def test_empty_attribute_name_is_not_rendered(self):
+        self.assertEqual(self.el("div", **{"!!": "x"}).build(), "<div></div>")
+
+    def test_second_global_cdn_is_kept(self):
+        self.base.page.require(Cdn("script", "a.js"))
+        self.base.page.require(Cdn("style", "b.css"))
+        html = self.base.page.new("x").build()
+        self.assertIn("a.js", html)
+        self.assertIn("b.css", html)
