@@ -30,7 +30,10 @@ class PageManager(AbstractBase):
         :return: This instance for chaining operations.
         """
         self._cdn.extend(
-            c for c in (cdn if isinstance(cdn, list) else [cdn]) if c not in self._cdn
+            c for c in (
+                cdn if isinstance(cdn, list)
+                else [cdn]
+            ) if c not in self._cdn
         )
         return self
 
@@ -56,7 +59,8 @@ class PageManager(AbstractBase):
         :return: The page that was added.
         """
         if not all(cdn in page.requirements for cdn in self._cdn):
-            page.require([cdn for cdn in self._cdn if cdn not in page.requirements])
+            page.require([cdn for cdn in self._cdn
+                if cdn not in page.requirements])
         if not (name := page.name) in self._pages:
             self._pages[name] = page
             return page

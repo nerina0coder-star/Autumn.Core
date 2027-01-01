@@ -23,6 +23,8 @@ class Cdn(AbstractTag):
         Contains the given link.
         """
 
+        self.worth = hash(self)
+
         self.script_type = script_type
         self.ck = css_kwargs
         AbstractTag.__init__(self)

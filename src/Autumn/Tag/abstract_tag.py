@@ -7,6 +7,7 @@ from markupsafe import escape
 import re
 
 from Autumn.Naming.identifier import Identifier
+from Autumn.Naming.class_ import Class
 from Autumn.abstract_base import AbstractBase
 from Autumn.decorators import no_lock
 
@@ -162,7 +163,7 @@ class AbstractTag(AbstractBase):
             return result
 
         def strip_safe(string: str):
-            return re.sub(r"[^a-zA-z0-9_-]", "", str(string).replace(" ", ""))
+            return re.sub(r"[^a-zA-Z0-9_-]", "", str(string).replace(" ", ""))
 
         name = strip_safe(self.name)
         closable = self.closable
@@ -170,17 +171,29 @@ class AbstractTag(AbstractBase):
         dynamic = self.dynamic
         attributes = self.attributes.copy()
         classes = self.classes.copy()
-        identifier = str(self.identifier) if self.identifier is not None else None
+        
+        identifier = (escape(str(self.identifier))
+                      if self.identifier is not None
+                      and not isinstance(self.identifier, Identifier)
+                      else (
+                            str(self.identifier) if isinstance(self.identifier, Identifier)
+                            else None
+                          )
+                      )
         
         all_ = [f"<{name}"]
         if classes:
-            all_.append(f' class="{" ".join(str(escape(cls)) for cls in classes)}"')
+            all_.append(f' class="{" ".join(str(escape(cls))
+                        if not isinstance(cls, Class)
+                        else str(cls) for cls in classes)}"')
         if identifier:
-            all_.append(f' id="{escape(self.identifier)}"')
+            all_.append(f' id="{identifier}"')
         if attributes:
             for attr, val in attributes.items():
                 attr = strip_safe(attr.replace(" ", ""))
                 if val is None or val is False:
+                    continue
+                if isinstance(attr, str) and not attr:
                     continue
                 if val is True:
                     # Do not simplify. We want to see if the val is LITERALLY True.
@@ -196,7 +209,7 @@ class AbstractTag(AbstractBase):
                 for tag in tags:
                     string = (f"{tag.build(dynamic if cache_if_possible else False, **{**kwargs, "recursion": kwargs.get("recursion", 0) + 1})
                         if isinstance(tag, AbstractTag) else (tag if name in ("script", "style") else escape(tag))}")
-                    if name.lower() in ("script", "style") and any(x in string.lower() for x in ("</script>", "</style>")):
+                    if name.lower() in ("script", "style") and any(x in string.lower() for x in ("</script", "</style")):
                         raise ValueError(string)
                     all_.append(string)
 
@@ -381,7 +394,7 @@ class AbstractTag(AbstractBase):
             isinstance(item, AbstractTag)
             or isinstance(item, str)
             or (isclass(item)
-            and issubclass(item, AbstractTag))
+                and issubclass(item, AbstractTag))
         ):
             raise ValueError(
                 f"expected (type of or instance of) AbstractTag, or str, but given {item}"
@@ -431,6 +444,8 @@ class AbstractTag(AbstractBase):
             out = self._resolve_parent(
                 [self, *other] if not self._reverse_addition else [*other, self]
             )
+        else:
+            raise TypeError(f"expected an instance of Abstract Tag or a list, but given {type(other)}")
 
         self._reverse_addition = False
 

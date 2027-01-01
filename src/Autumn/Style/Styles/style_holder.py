@@ -1,6 +1,7 @@
 import threading
 
 from markupsafe import escape, Markup
+import re
 
 from Autumn.abstract_base import AbstractBase
 
@@ -52,6 +53,8 @@ class StyleHolder(AbstractBase):
                 + escape(self.value[1:-1])
                 + Markup(self.value[-1])
             )
+        else:
+            value = re.sub(r"[\{\}\;]", "", value)
 
         out = f"{self.name}:{escape(value)}{f"!important" if self.important else ""};"
 
