@@ -11,14 +11,14 @@ packages = ["src/Autumn/"]
 
 include = [
     "src/Autumn/**/*.py",
-    "src/Autumn/**/.pyi",
+    "src/Autumn/**/*.pyi",
     "src/Autumn/py.typed",
 ]
 
 [project]
 
 name = "autumn-core"
-version = "1.5.5"
+version = "1.5.6"
 description = "Autumn - Build CSS and HTML right in your backend"
 requires-python = "~=3.12"
 license = "MIT"
